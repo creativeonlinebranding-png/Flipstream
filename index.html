@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FlipStream • Music Streaming</title>
+<meta name="theme-color" content="#000000">
+<meta name="description" content="FlipStream Music Streaming">
+
+<style>
+:root{
+    --bg:#000000;
+    --bg2:#0A0A0A;
+    --card:#141414;
+    --card2:#1B1B1B;
+    --text:#FFFFFF;
+    --muted:#999999;
+    --gold:#D4AF37;
+    --champagne:#F9E79F;
+    --bronze:#8C6A1F;
+    --glow:#FFF8C5;
+    --border:rgba(212,175,55,.18);
+    --radius:20px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    min-height:100vh;
+    padding-bottom:120px;
+    overflow-x:hidden;
+}
+
+/* TOP HEADER */
+.topbar{
+    width:100%;
+    padding:18px 18px 12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:rgba(0,0,0,.97);
+    border-bottom:1px solid rgba(212,175,55,.16);
+}
+
+.brand{display:flex;align-items:center;gap:10px}
+.brandIcon{
+    width:38px;height:38px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    background:#141414;overflow:hidden;
+    border:1px solid var(--border);
+    box-shadow:0 0 15px rgba(212,175,55,.12);
+}
+.brandIcon img{width:100%;height:100%;object-fit:cover;display:block}
+.brandText{font-size:19px;font-weight:900;letter-spacing:-.5px}
+.brandText span{color:var(--gold)}
+.headerButton{
+    width:40px;height:40px;border:1px solid var(--border);
+    background:#141414;color:var(--champagne);
+    border-radius:12px;display:flex;align-items:center;
+    justify-content:center;font-size:18px;cursor:pointer;transition:.2s;
+}
+.headerButton:active{transform:scale(.95)}
+
+/* MAIN */
+.container{width:100%;max-width:1050px;margin:auto;padding:15px}
+
+/* HERO */
+.hero{
+    margin-top:8px;min-height:230px;border-radius:26px;
+    padding:25px;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#15120A,#080808 65%);
+    border:1px solid rgba(212,175,55,.24);
+}
+.hero:after{
+    content:"";position:absolute;width:220px;height:220px;
+    right:-80px;top:-80px;
+    background:radial-gradient(circle,var(--gold),var(--bronze));
+    border-radius:50%;opacity:.13;
+}
+.heroContent{position:relative;z-index:2;max-width:650px}
+.heroSmall{
+    color:var(--champagne);font-size:12px;font-weight:800;
+    letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;
+}
+.hero h1{font-size:clamp(30px,7vw,58px);line-height:1;letter-spacing:-2px;margin-bottom:13px}
+.hero h1 span{
+    background:linear-gradient(90deg,var(--gold),var(--champagne),var(--bronze));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 12px rgba(212,175,55,.16));
+}
+.hero p{color:var(--muted);line-height:1.5;font-size:14px;max-width:500px}
+
+/* SEARCH */
+.searchBox{margin-top:18px;position:relative}
+.searchBox input{
+    width:100%;height:52px;border-radius:15px;
+    border:1px solid var(--border);outline:none;
+    background:#111;color:white;padding:0 17px 0 47px;
+    font-size:15px;transition:.2s;
+}
+.searchBox input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.09)}
+.searchIcon{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:var(--champagne);font-size:18px}
+
+/* SECTION HEADERS */
+.section{margin-top:28px}
+.sectionHeader{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.sectionHeader h2{font-size:20px;letter-spacing:-.5px}
+.sectionHeader span{color:var(--muted);font-size:12px}
+.section.recommendedSection{margin-top:28px}
+.recommendedHeader h2{font-weight:950;letter-spacing:-.7px;text-shadow:0 2px 12px rgba(212,175,55,.10)}
+.recommendedHeader span{font-weight:800;color:var(--champagne)}
+
+/* GENRE FILTERS */
+.genreBar{display:flex;gap:9px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+.genreBar::-webkit-scrollbar{display:none}
+.genreBtn{
+    flex:none;padding:10px 15px;border-radius:999px;
+    background:#111;color:#C5C5C5;border:1px solid var(--border);
+    cursor:pointer;font-size:13px;font-weight:700;transition:.2s;
+}
+.genreBtn.active{
+    background:linear-gradient(135deg,var(--gold),var(--champagne));
+    color:#000;border-color:transparent;font-weight:900;
+    box-shadow:0 3px 14px rgba(212,175,55,.15);
+}
+.genreBtn[data-genre="All"]{font-weight:900}
+.genreBtn[data-genre="All"].active{
+    background:linear-gradient(135deg,#D4AF37,#F9E79F);
+    color:#000;border:1px solid rgba(249,231,159,.6);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 5px 20px rgba(212,175,55,.12);
+    font-weight:950;
+}
+
+/* FEATURED */
+.featured{
+    display:grid;grid-template-columns:140px 1fr;gap:17px;padding:15px;
+    background:linear-gradient(135deg,#17130A,#090909 72%);
+    border:1px solid rgba(212,175,55,.25);border-radius:22px;
+    cursor:pointer;transition:transform .18s ease,border-color .18s ease;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.025),0 12px 30px rgba(0,0,0,.35);
+}
+.featured:active{transform:scale(.985)}
+.featuredCover{width:140px;height:140px;border-radius:17px;object-fit:cover;background:#151515}
+.featuredInfo{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.featuredLabel{color:var(--champagne);font-size:10px;font-weight:950;letter-spacing:1.5px;margin-bottom:7px}
+.featuredTitle{font-size:22px;font-weight:950;line-height:1.1;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis}
+.featuredArtist{color:#999;font-size:13px;font-weight:700;margin-bottom:14px}
+.featuredPlay{
+    width:43px;height:43px;border-radius:50%;border:none;
+    background:linear-gradient(135deg,var(--gold),var(--champagne));
+    color:#000;display:flex;align-items:center;justify-content:center;
+    font-size:17px;font-weight:900;box-shadow:0 0 16px rgba(212,175,55,.15);
+}
+
+/* TRACK LIST */
+.trackList{display:flex;flex-direction:column;gap:8px}
+.track{
+    display:flex;align-items:center;gap:12px;padding:9px;
+    border-radius:16px;background:#101010;border:1px solid transparent;
+    cursor:pointer;transition:background .15s ease,transform .15s ease,border-color .15s ease;
+}
+.track:active{transform:scale(.99)}
+.track.active{background:#19160E;border-color:rgba(212,175,55,.35)}
+.cover{
+    width:58px;height:58px;border-radius:12px;object-fit:cover;flex:none;
+    background:linear-gradient(135deg,#242018,#0D0D0D);
+}
+.trackInfo{min-width:0;flex:1}
+.trackTitle{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+.trackArtist{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trackGenre{color:#A68B43;font-size:10px;margin-top:4px}
+.trackPlay{
+    width:38px;height:38px;flex:none;border-radius:50%;
+    background:#1A1A1A;color:var(--champagne);
+    border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+
+/* COMMUNITY BUTTON IN TRACK LIST */
+.communityBtn{
+    flex:none;
+    min-height:36px;
+    padding:0 10px;
+    border-radius:11px;
+    border:1px solid rgba(212,175,55,.28);
+    background:#17140D;
+    color:var(--champagne);
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+}
+.communityBtn:active{transform:scale(.96)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:45px 20px;color:var(--muted);display:none}
+
+/* PLAYER PANEL */
+.playerPanel{
+    position:fixed;left:0;right:0;bottom:0;z-index:200;
+    background:#080808;border-top:1px solid rgba(212,175,55,.25);
+    box-shadow:0 -10px 35px rgba(0,0,0,.55);
+}
+.playerInner{
+    max-width:1050px;margin:auto;padding:10px 14px;
+    display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;
+}
+
+/* MINI PLAYER */
+.miniInfo{display:flex;align-items:center;gap:11px;min-width:0;cursor:pointer}
+.miniCover{width:50px;height:50px;border-radius:11px;object-fit:cover;background:#191919;flex:none}
+.miniText{min-width:0}
+.miniTitle{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.miniArtist{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.playerControls{display:flex;align-items:center;gap:7px}
+.control{
+    width:39px;height:39px;border-radius:50%;border:1px solid var(--border);
+    background:#151515;color:var(--champagne);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.control.main{
+    width:46px;height:46px;
+    background:linear-gradient(135deg,var(--gold),var(--champagne));
+    color:#000;border:none;font-size:16px;box-shadow:0 0 16px rgba(212,175,55,.16);
+}
+
+/* PROGRESS */
+.progressArea{position:absolute;top:-3px;left:0;right:0;height:3px;background:#292929;cursor:pointer}
+.progressFill{
+    width:0%;height:100%;
+    background:linear-gradient(90deg,var(--bronze),var(--gold),var(--champagne));
+    box-shadow:0 0 8px rgba(212,175,55,.4);
+}
+
+/* FULL PLAYER */
+.fullPlayer{
+    position:fixed;inset:0;z-index:500;background:#000;
+    display:none;flex-direction:column;padding:18px;overflow-y:auto;
+}
+.fullPlayer.open{display:flex}
+.closePlayer{
+    width:42px;height:42px;border-radius:13px;background:#141414;
+    border:1px solid var(--border);color:var(--champagne);
+    cursor:pointer;font-size:18px;margin-bottom:25px;
+}
+.fullPlayerContent{width:100%;max-width:450px;margin:auto;text-align:center}
+.fullCover{
+    width:min(78vw,350px);aspect-ratio:1;object-fit:cover;
+    border-radius:25px;margin:auto;display:block;background:#151515;
+    box-shadow:0 25px 60px rgba(0,0,0,.65),0 0 25px rgba(212,175,55,.08);
+}
+.fullLabel{color:var(--champagne);font-size:11px;letter-spacing:2px;font-weight:900;margin-top:25px;margin-bottom:9px}
+.fullTitle{font-size:27px;font-weight:900;line-height:1.1}
+.fullArtist{color:var(--muted);margin-top:7px;font-size:14px}
+.fullProgress{margin-top:25px}
+.fullRange{width:100%;accent-color:var(--gold);cursor:pointer}
+.timeRow{display:flex;justify-content:space-between;color:#999;font-size:11px;margin-top:5px}
+.fullControls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:25px}
+.fullControl{
+    width:50px;height:50px;border-radius:50%;border:1px solid var(--border);
+    background:#151515;color:var(--champagne);font-size:17px;cursor:pointer;
+}
+.fullControl.main{
+    width:65px;height:65px;
+    background:linear-gradient(135deg,var(--gold),var(--champagne));
+    color:#000;border:none;box-shadow:0 0 20px rgba(212,175,55,.18);
+}
+
+/* COMMUNITY PANEL */
+.communityPanel{
+    position:fixed;
+    inset:0;
+    z-index:700;
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+    background:rgba(0,0,0,.82);
+    padding:12px;
+}
+.communityPanel.open{display:flex}
+.communityContent{
+    width:100%;
+    max-width:620px;
+    max-height:88vh;
+    overflow-y:auto;
+    background:#0B0B0B;
+    border:1px solid rgba(212,175,55,.3);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 20px 70px rgba(0,0,0,.7);
+}
+.communityHeader{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+}
+.communityHeader h2{font-size:19px}
+.communityClose{
+    width:36px;height:36px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:#171717;
+    color:var(--champagne);
+    font-size:20px;
+    cursor:pointer;
+}
+.communitySong{
+    padding:13px;
+    border-radius:14px;
+    background:#15120A;
+    border:1px solid rgba(212,175,55,.2);
+    margin-bottom:14px;
+}
+.communitySongTitle{font-size:15px;font-weight:900}
+.communitySongArtist{font-size:12px;color:var(--muted);margin-top:4px}
+.communityLike{
+    min-height:40px;
+    padding:0 15px;
+    border-radius:12px;
+    border:1px solid rgba(212,175,55,.3);
+    background:#19150A;
+    color:var(--champagne);
+    font-weight:800;
+    cursor:pointer;
+    margin-bottom:18px;
+}
+.communityForm label{
+    display:block;
+    color:var(--champagne);
+    font-size:12px;
+    font-weight:800;
+    margin:10px 0 7px;
+}
+.communityForm input,.communityForm textarea{
+    width:100%;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#151515;
+    color:#fff;
+    padding:12px;
+    outline:none;
+    font:inherit;
+    font-size:14px;
+}
+.communityForm input:focus,.communityForm textarea:focus{border-color:var(--gold)}
+.communityForm textarea{min-height:90px;resize:vertical}
+.communityPost{
+    margin-top:10px;
+    min-height:43px;
+    padding:0 17px;
+    border:0;
+    border-radius:12px;
+    background:linear-gradient(135deg,var(--gold),var(--champagne));
+    color:#000;
+    font-weight:900;
+    cursor:pointer;
+}
+.communityStatus{font-size:12px;color:var(--muted);margin-top:9px;min-height:16px}
+.communityCommentsTitle{
+    font-size:15px;
+    margin:20px 0 10px;
+    color:var(--champagne);
+}
+.communityComment{
+    padding:12px 0;
+    border-bottom:1px solid rgba(212,175,55,.12);
+}
+.communityCommentName{font-size:12px;color:var(--champagne);font-weight:900}
+.communityCommentText{
+    font-size:14px;
+    color:#E5E5E5;
+    line-height:1.5;
+    margin-top:6px;
+    overflow-wrap:anywhere;
+    white-space:pre-wrap;
+}
+.communityCommentMeta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-top:8px;
+}
+.communityCommentDate{font-size:10px;color:#777}
+.communityReport{
+    border:0;
+    background:transparent;
+    color:#999;
+    font-size:11px;
+    text-decoration:underline;
+    cursor:pointer;
+}
+.communityNoComments{font-size:13px;color:#888;padding:12px 0}
+.communityDisclaimer{font-size:10px;color:#777;line-height:1.4;margin-top:12px}
+
+/* DESKTOP */
+@media(min-width:700px){
+    .container{padding:25px}
+    .trackList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .featured{grid-template-columns:180px 1fr}
+    .featuredCover{width:180px;height:180px}
+    .communityPanel{align-items:center}
+}
+
+/* VERY SMALL PHONES */
+@media(max-width:390px){
+    .hero{padding:21px}
+    .hero h1{font-size:31px}
+    .featured{grid-template-columns:105px 1fr;gap:12px}
+    .featuredCover{width:105px;height:105px}
+    .featuredTitle{font-size:17px}
+    .featuredArtist{margin-bottom:8px}
+    .playerInner{padding:8px 10px}
+    .control{width:35px;height:35px}
+    .control.main{width:42px;height:42px}
+    .communityBtn{padding:0 7px;font-size:10px}
+    .track{gap:8px}
+}
+
+/* REDUCED MOTION */
+@media(prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto !important;transition:none !important;animation:none !important}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+<div class="brand">
+    <div class="brandIcon">
+        <img src="IMG-20261108-WA0017.jpg" alt="FlipStream Logo">
+    </div>
+    <div class="brandText">Flip<span>Stream</span></div>
+</div>
+
+<button class="headerButton" onclick="scrollToLibrary()" aria-label="Library">♪</button>
+</header>
+
+<main class="container">
+
+<section class="hero">
+<div class="heroContent">
+    <div class="heroSmall">One Vision</div>
+    <h1>One Platform .<br><span>One Community</span></h1>
+    <p>Discover independent music, explore different sounds and keep your favourite tracks playing.</p>
+</div>
+</section>
+
+<div class="searchBox">
+<div class="searchIcon">⌕</div>
+<input id="searchInput" type="search" placeholder="Search songs, artists or genres..." autocomplete="off">
+</div>
+
+<section class="section">
+<div class="sectionHeader">
+    <h2>Explore</h2>
+    <span id="trackCount">0 tracks</span>
+</div>
+<div class="genreBar" id="genreBar">
+    <button class="genreBtn active" data-genre="All">All</button>
+</div>
+</section>
+
+<section class="section recommendedSection">
+<div class="sectionHeader recommendedHeader">
+    <h2>Recommended For You</h2>
+    <span>For you</span>
+</div>
+<div class="featured" id="featured">
+    <img id="featuredCover" class="featuredCover" loading="eager" alt="Recommended cover">
+    <div class="featuredInfo">
+        <div class="featuredLabel">RECOMMENDED FOR YOU</div>
+        <div class="featuredTitle" id="featuredTitle"></div>
+        <div class="featuredArtist" id="featuredArtist"></div>
+        <button class="featuredPlay" id="featuredPlay">▶</button>
+    </div>
+</div>
+</section>
+
+<section class="section" id="library">
+<div class="sectionHeader">
+    <h2>Music Library</h2>
+    <span>All tracks</span>
+</div>
+<div class="trackList" id="trackList"></div>
+<div class="empty" id="emptyState">No music found.</div>
+</section>
+
+</main>
+
+<audio id="audio" preload="auto" playsinline></audio>
+
+<div class="playerPanel">
+<div class="progressArea" id="miniProgressArea">
+    <div class="progressFill" id="progressFill"></div>
+</div>
+<div class="playerInner">
+    <div class="miniInfo" id="miniInfo">
+        <img id="miniCover" class="miniCover" src="IMG-20261108-WA0017.jpg" alt="FlipStream Logo">
+        <div class="miniText">
+            <div id="miniTitle" class="miniTitle">Select a song</div>
+            <div id="miniArtist" class="miniArtist">FlipStream</div>
+        </div>
+    </div>
+    <div class="playerControls">
+        <button class="control" id="prevBtn" aria-label="Previous">‹‹</button>
+        <button class="control main" id="playBtn" aria-label="Play">▶</button>
+        <button class="control" id="nextBtn" aria-label="Next">››</button>
+    </div>
+</div>
+</div>
+
+<div class="fullPlayer" id="fullPlayer">
+<button class="closePlayer" id="closePlayer">×</button>
+<div class="fullPlayerContent">
+    <img id="fullCover" class="fullCover" alt="Album artwork">
+    <div class="fullLabel">NOW PLAYING</div>
+    <div id="fullTitle" class="fullTitle"></div>
+    <div id="fullArtist" class="fullArtist"></div>
+    <div class="fullProgress">
+        <input id="fullRange" class="fullRange" type="range" min="0" max="100" value="0">
+        <div class="timeRow">
+            <span id="currentTime">0:00</span>
+            <span id="duration">0:00</span>
+        </div>
+    </div>
+    <div class="fullControls">
+        <button class="fullControl" id="fullPrev">‹‹</button>
+        <button class="fullControl main" id="fullPlay">▶</button>
+        <button class="fullControl" id="fullNext">››</button>
+    </div>
+</div>
+</div>
+
+<!-- FLIPSTREAM COMMUNITY -->
+<div class="communityPanel" id="communityPanel" aria-hidden="true">
+    <div class="communityContent" role="dialog" aria-modal="true" aria-labelledby="communityHeading">
+        <div class="communityHeader">
+            <h2 id="communityHeading">Song Community</h2>
+            <button class="communityClose" id="communityClose" aria-label="Close">×</button>
+        </div>
+
+        <div class="communitySong">
+            <div class="communitySongTitle" id="communitySongTitle"></div>
+            <div class="communitySongArtist" id="communitySongArtist"></div>
+        </div>
+
+        <button class="communityLike" id="communityLike">♡ Like · <span id="communityLikeCount">0</span></button>
+
+        <form class="communityForm" id="communityForm">
+            <label for="communityDisplayName">Your display name (optional)</label>
+            <input id="communityDisplayName" type="text" maxlength="40" placeholder="Anonymous">
+
+            <label for="communityCommentInput">Join the conversation</label>
+            <textarea id="communityCommentInput" maxlength="1000" required placeholder="Share your thoughts about this song..."></textarea>
+
+            <button class="communityPost" id="communityPost" type="submit">Post Comment</button>
+            <div class="communityStatus" id="communityStatus" aria-live="polite"></div>
+        </form>
+
+        <div class="communityCommentsTitle">Community Comments</div>
+        <div id="communityComments">
+            <div class="communityNoComments">Loading comments...</div>
+        </div>
+
+        <div class="communityDisclaimer">Comments are public. Please be respectful and do not share private information.</div>
+    </div>
+</div>
+
+<script>
+/* FLIPSTREAM MUSIC LIBRARY */
+const tracks = [
+    {title:"Be The Light",file:"BeTheLight.mp3",genre:"Celtic-Folk",artist:"Dawn Melanie",cover:"IMG-20260110-WA0004(3).jpg"},
+    {title:"Summer Time",file:"AUD-20261201-WA0009.mp3",genre:"R&B",artist:"Noxx Dennis",cover:"IMG-20261202-WA0001.jpg"},
+    {title:"Monday",file:"01 Monday.mp3",genre:"Folk Rock",artist:"Jukka Routtinen",cover:"Jukka Ruottinen - Monday 3000 x 3000px.jpg"},
+    {title:"Stepping Mode",file:"AUD-20261121-WA0008.mp3",genre:"Hip Hop",artist:"Mega Star",cover:"IMG-20261120-WA0026.jpg"},
+    {title:"The Killing Chair",file:"1. The Killing Chair.mp3",genre:"Folk Rock",artist:"The Name On The Drum",cover:"1. The Killing Chair (1).jpg"},
+    {title:"New Level",file:"AUD-20260822-WA0007.mp3",genre:"Hip Hop",artist:"The Thron3",cover:"https://i.postimg.cc/5tJb9B6L/IMG-20251220-WA0017.jpg"},
+    {title:"Rollercoaster",file:"Drop Culture - Rollercoaster.mp3",genre:"Rock",artist:"Drop Culture",cover:"motion_photo_473262697182566079.jpg"},
+    {title:"W0k!",file:"W0k!.mp3",genre:"Trap",artist:"031 SPACEY",cover:"IMG-20261006-WA0077.jpg"},
+    {title:"FAR AWAY",file:"FAR_AWAY_PATO_N_PROPHESY.mp3",genre:"Hip Hop",artist:"PATO N PROPHESY",cover:"IMG-20260807-WA0012.jpg"},
+    {title:"Rap Sage Intro",file:"AUD-20241121-WA0003.mp3",genre:"Hip Hop",artist:"Siphogreatbeast Ft Seth Lewis and Bafana",cover:"FB_IMG_1788062473118.jpg"},
+    {title:"Pace",file:"Pace-prodbymsfit.mp3",genre:"Hip Hop",artist:"uSOS",cover:"IMG-20260807-WA0029.jpg"},
+    {title:"Mastering the art",file:"AUD-20260830-WA0003.mp3",genre:"Hip Hop",artist:"Blits Illusion",cover:"IMG-20260808-WA0032.jpg"},
+    {title:"One Day - OG Cocovula Magalobhe - Mpophoma & Washington",file:"One_day_-_OG Cocovula Magalobhe_-_Mpophoma_&_Washington_-_by iLL Sick .m4a",genre:"Hip Hop",artist:"iLL Sick",cover:"IMG-20260809-WA0051.jpg"},
+    {title:"No fear",file:"AUD-20260916-WA0000.mp3",genre:"Hip Hop",artist:"Lyrical Chatta ft chivalo",cover:"IMG-20260727-WA0010.jpg"},
+    {title:"Flower in the Winter",file:"flower_in_the_winter_mp3_74493.mp3",genre:"Alt Folk",artist:"Shirley Callaghan",cover:"https://i.postimg.cc/cLqdMCxh/ab67616d00001e02767522194c9e4d83fca7b973.jpg"},
+    {title:"Avant - garde",file:"AUD-20260223-WA0007.mp3",genre:"HyperPop",artist:"Swoger",cover:"IMG-20260108-WA0001.jpg"},
+    {title:"Ngena Ngaphakathi",file:"04our - Ngena Ngaphakathi.mp3",genre:"Hip Hop",artist:"04our",cover:"IMG-20260109-WA0011.jpg"},
+    {title:"We muntu",file:"8.) Feshe,dOC - We muntu(Prod. By Wonderb).mp3",genre:"Hip Hop",artist:"DOC",cover:"IMG-20260719-WA0008.jpg"},
+    {title:"Revolutionary 2.0",file:"AUD-20260828-WA0006.mp3",genre:"Hip Hop",artist:"Canis Makhunga",cover:"IMG-20260723-WA0006.jpg"},
+    {title:"Adoro",file:"Adoro.mp3",genre:"Hip Hop",artist:"Adrian",cover:"IMG-20260723-WA0025.jpg"},
+    {title:"For me",file:"AUD-20260920-WA0000.mp3",genre:"Hip Hop",artist:"Dann Avenew",cover:"IMG-20260730-WA0002.jpg"},
+    {title:"Khokha Kanjani",file:"Mshini ft Pdogg Amazing and Slim Ego.mp3",genre:"Hip Hop",artist:"031 Mshini",cover:"IMG-20260730-WA0005.jpg"},
+    {title:"Callin'",file:"Callin'.mp3",genre:"Rap/Soul",artist:"Tr!p",cover:"IMG-20260901-WA0025.jpg"},
+    {title:"OBSESSION",file:"OBSESSION3.mp3",genre:"NeoSoul & TrapSoul",artist:"Kreespii",cover:"IMG-20260903-WA0027.jpg"},
+    {title:"goku",file:"goku.mp3",genre:"Hip Hop",artist:"DBZ Intelezi",cover:"IMG-20260903-WA0039.jpg"},
+    {title:"Man Down",file:"Purp Mali - Man Down.mp3",genre:"Hip Hop / Trap / Trap-Soul / R&B",artist:"Purp Mali",cover:"IMG-20260904-WA0004.jpg"},
+    {title:"Dustbeatz_Kubi feat Loki. x Skhindi & Dando",file:"Dustbeatz_Kubi feat Loki. x Skhindi & Dando.mp3",genre:"Hip Hop",artist:"Dustbeatz",cover:"IMG-20260904-WA0021.jpg"},
+    {title:"Black Santa",file:"AUD-20260908-WA0001.mp3",genre:"PRODUCER",artist:"Supreme",cover:"IMG-20260905-WA0004.jpg"},
+    {title:"ALERT",file:"ALERT(PEGG).mp3",genre:"Hip Hop",artist:"PEGG",cover:"IMG-20260905-WA0006.jpg"},
+    {title:"Wemngani",file:"1. Pepsurah-Wemngani.mp3",genre:"Hip Hop",artist:"Pepsurah",cover:"IMG-20260921-WA0019.jpg"},
+    {title:"The Morning feat Crowned Yung",file:"The Morning feat Crowned Yung.mp3",genre:"Hip Hop",artist:"PDOGG AMAZING",cover:"PDOGG_Artwork (1).jpg"},
+    {title:"Puttenwork",file:"Noxx_Dennis_Puttenwork.mp3",genre:"R&B AFRO-POP",artist:"Noxx Dennis",cover:"Screenshot_20260915_065615_Adobe Acrobat.jpg"},
+    {title:"Fantasy",file:"Fantasy ft. Sim Li & Pretty & The Music.mp3",genre:"Jazz and Soul",artist:"Pretty & The Music",cover:"IMG-20260916-WA0023(1).jpg"},
+    {title:"The Lantern Bearers",file:"AUD-20260908-WA0004.mp3",genre:"Indie Psychedelic",artist:"Chad Thompson",cover:"IMG-20260903-WA0028(2).jpg"},
+    {title:"Labyrinth of The Now",file:"AUD-20260920-WA0001.mp3",genre:"Psychedelic, Dream Rock",artist:"The Vast Oddity",cover:"IMG-20260903-WA0029(1).jpg"},
+    {title:"Digital wet dreams",file:"Garden Of Eden and Bjorn - Digital Wet Dreams.mp3",genre:"PSY - Trance",artist:"Garden Of Eden",cover:"IMG-20260916-WA0017(3).jpg"},
+    {title:"Coffee Stains",file:"Coffee Stains (MASTER) (1).mp3",genre:"ALT - Rock Country",artist:"The Electric Hatstands",cover:"IMG-20260904-WA0002(1).jpg"},
+    {title:"Type",file:"AUD-20260918-WA0008.mp3",genre:"Hip Hop",artist:"Double T",cover:"IMG-20260916-WA0010(1).jpg"},
+    {title:"Oh Yes!",file:"10. Oh Yes!.mp3",genre:"Hip Hop",artist:"Nqoba Zibuko",cover:"IMG-20260728-WA0006(1).jpg"},
+    {title:"Sleep When I'm Dead",file:"Sleep When I'm Dead - JuntaoFonix.mp3",genre:"Hip Hop",artist:"JuntaoFonix",cover:"IMG-20260805-WA0023(1).jpg"},
+    {title:"Dedicated",file:"AUD-20261125-WA0000.mp3",genre:"Hip Hop",artist:"Mega Star",cover:"IMG-20261124-WA0000.jpg"},
+    {title:"Synaptic Overload",file:"AUD-20260918-WA0005.mp3",genre:"PSY-Trance Techno DNB",artist:"Jahshua",cover:"IMG-20260916-WA0002(2).jpg"},
+    {title:"whatarewe",file:"6. whatarewe..mp3",genre:"Hip Hop",artist:"Lowkey_esto",cover:"IMG-20260916-WA0022(2).jpg"},
+    {title:"Treasure We On",file:"AUD-20261125-WA0001.mp3",genre:"Hip Hop",artist:"Mega Star",cover:"IMG-20261124-WA0001.jpg"},
+    {title:"9 - 5",file:"9 - 5.mp3",genre:"Hip Hop",artist:"KeloYouKnow",cover:"IMG-20260909-WA0003(1).jpg"},
+    {title:"Mr Kally",file:"AUD-20260918-WA0012.mp3",genre:"Hip Hop",artist:"HOOD BVBY",cover:"IMG-20260723-WA0007(2).jpg"},
+    {title:"415",file:"415 tag added.mp3",genre:"Hip Hop",artist:"Tommy Nebula",cover:"IMG-20260904-WA0023.jpg"},
+    {title:"Scary movie 1",file:"AUD-20260920-WA0002.mp3",genre:"Hip Hop",artist:"KKwizzy",cover:"Screenshot_20260910_034240_Adobe Acrobat.jpg"}
+];
+
+/* ELEMENTS */
+const audio=document.getElementById("audio");
+const trackList=document.getElementById("trackList");
+const genreBar=document.getElementById("genreBar");
+const searchInput=document.getElementById("searchInput");
+const emptyState=document.getElementById("emptyState");
+const trackCount=document.getElementById("trackCount");
+const playBtn=document.getElementById("playBtn");
+const prevBtn=document.getElementById("prevBtn");
+const nextBtn=document.getElementById("nextBtn");
+const miniCover=document.getElementById("miniCover");
+const miniTitle=document.getElementById("miniTitle");
+const miniArtist=document.getElementById("miniArtist");
+const miniInfo=document.getElementById("miniInfo");
+const progressFill=document.getElementById("progressFill");
+const miniProgressArea=document.getElementById("miniProgressArea");
+const fullPlayer=document.getElementById("fullPlayer");
+const closePlayer=document.getElementById("closePlayer");
+const fullCover=document.getElementById("fullCover");
+const fullTitle=document.getElementById("fullTitle");
+const fullArtist=document.getElementById("fullArtist");
+const fullPlay=document.getElementById("fullPlay");
+const fullPrev=document.getElementById("fullPrev");
+const fullNext=document.getElementById("fullNext");
+const fullRange=document.getElementById("fullRange");
+const currentTime=document.getElementById("currentTime");
+const duration=document.getElementById("duration");
+const featured=document.getElementById("featured");
+const featuredCover=document.getElementById("featuredCover");
+const featuredTitle=document.getElementById("featuredTitle");
+const featuredArtist=document.getElementById("featuredArtist");
+const featuredPlay=document.getElementById("featuredPlay");
+
+/* STATE */
+let currentIndex=-1;
+let currentGenre="All";
+let filteredTracks=[];
+let listeningHistory=[];
+let lastRecommendedIndex=-1;
+let loadRequestId=0;
+let isSwitchingTrack=false;
+let displayOrder=[];
+
+function shuffleArray(array){
+    const shuffled=[...array];
+    for(let i=shuffled.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+    }
+    return shuffled;
+}
+
+displayOrder=shuffleArray(tracks.map((_,index)=>index));
+
+try{
+    listeningHistory=JSON.parse(localStorage.getItem("flipstreamListeningHistory")||"[]");
+    if(!Array.isArray(listeningHistory)) listeningHistory=[];
+}catch(error){
+    listeningHistory=[];
+}
+
+function placeholderArt(title){
+    const letter=title.trim().charAt(0).toUpperCase()||"F";
+    return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="500" height="500">
+            <rect width="100%" height="100%" fill="#151515"/>
+            <circle cx="400" cy="100" r="160" fill="#D4AF37" opacity=".15"/>
+            <circle cx="100" cy="420" r="180" fill="#8C6A1F" opacity=".15"/>
+            <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Arial" font-size="180" font-weight="900" fill="#F9E79F">${letter}</text>
+        </svg>
+    `);
+}
+
+function assetURL(file){
+    if(!file) return "";
+    if(file.startsWith("http://")||file.startsWith("https://")||file.startsWith("data:")) return file;
+    return encodeURI(file);
+}
+
+function getCover(track){
+    return track.cover&&track.cover.trim()?assetURL(track.cover):placeholderArt(track.title);
+}
+
+function setImage(img,track){
+    img.onerror=function(){
+        img.onerror=null;
+        img.src=placeholderArt(track.title);
+    };
+    img.src=getCover(track);
+}
+
+function buildGenres(){
+    const genres=[...new Set(tracks.map(track=>track.genre.trim()).filter(Boolean))];
+    genres.forEach(genre=>{
+        const button=document.createElement("button");
+        button.className="genreBtn";
+        button.dataset.genre=genre;
+        button.textContent=genre;
+        genreBar.appendChild(button);
+    });
+}
+
+function normalizeSearch(value){
+    return String(value||"").toLowerCase().trim();
+}
+
+function getFilteredTracks(){
+    const search=normalizeSearch(searchInput.value);
+    return displayOrder.map(index=>tracks[index]).filter(track=>{
+        const genreMatch=currentGenre==="All"||track.genre===currentGenre;
+        const title=normalizeSearch(track.title);
+        const artist=normalizeSearch(track.artist);
+        const genre=normalizeSearch(track.genre);
+        const searchMatch=!search||title.includes(search)||artist.includes(search)||genre.includes(search);
+        return genreMatch&&searchMatch;
+    });
+}
+
+/* STABLE SONG ID FOR COMMUNITY DATA */
+function communitySongId(track){
+    return ((track.artist||"unknown")+"-"+(track.title||"untitled"))
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g,"-")
+        .replace(/^-|-$/g,"");
+}
+
+/* RENDER TRACKS */
+function renderTracks(){
+    filteredTracks=getFilteredTracks();
+    trackList.innerHTML="";
+    trackCount.textContent=`${filteredTracks.length} track${filteredTracks.length===1?"":"s"}`;
+
+    if(filteredTracks.length===0){
+        emptyState.style.display="block";
+        return;
+    }
+
+    emptyState.style.display="none";
+
+    filteredTracks.forEach(track=>{
+        const realIndex=tracks.indexOf(track);
+        const item=document.createElement("div");
+        item.className="track"+(realIndex===currentIndex?" active":"");
+        item.dataset.index=realIndex;
+
+        const image=document.createElement("img");
+        image.className="cover";
+        image.loading="lazy";
+        image.alt=track.title;
+        setImage(image,track);
+
+        const info=document.createElement("div");
+        info.className="trackInfo";
+
+        const title=document.createElement("div");
+        title.className="trackTitle";
+        title.textContent=track.title;
+
+        const artist=document.createElement("div");
+        artist.className="trackArtist";
+        artist.textContent=track.artist||"Unknown Artist";
+
+        info.appendChild(title);
+        info.appendChild(artist);
+
+        if(track.genre){
+            const genre=document.createElement("div");
+            genre.className="trackGenre";
+            genre.textContent=track.genre;
+            info.appendChild(genre);
+        }
+
+        const button=document.createElement("button");
+        button.className="trackPlay";
+        button.setAttribute("aria-label","Play");
+        button.textContent=(realIndex===currentIndex&&!audio.paused)?"Ⅱ":"▶";
+
+        const communityButton=document.createElement("button");
+        communityButton.className="communityBtn";
+        communityButton.type="button";
+        communityButton.textContent="Comments";
+        communityButton.dataset.songId=communitySongId(track);
+        communityButton.dataset.songTitle=track.title;
+        communityButton.dataset.songArtist=track.artist||"Unknown Artist";
+        communityButton.setAttribute("aria-label","Open comments for "+track.title);
+
+        item.appendChild(image);
+        item.appendChild(info);
+        item.appendChild(button);
+        item.appendChild(communityButton);
+        trackList.appendChild(item);
+    });
+}
+
+/* LISTENING HISTORY */
+function saveListeningHistory(index){
+    if(index<0) return;
+    listeningHistory=listeningHistory.filter(item=>item!==index);
+    listeningHistory.unshift(index);
+    listeningHistory=listeningHistory.slice(0,20);
+    try{
+        localStorage.setItem("flipstreamListeningHistory",JSON.stringify(listeningHistory));
+    }catch(error){
+        console.warn("Could not save FlipStream listening history.");
+    }
+}
+
+/* RECOMMENDATION ALGORITHM */
+function getRecommendedTrack(){
+    if(!tracks.length) return null;
+
+    if(listeningHistory.length===0){
+        let index;
+        do{
+            index=Math.floor(Math.random()*tracks.length);
+        }while(tracks.length>1&&index===0);
+        lastRecommendedIndex=index;
+        return tracks[index];
+    }
+
+    const historyTracks=listeningHistory.map(index=>tracks[index]).filter(Boolean);
+    const genreScores={};
+    const artistScores={};
+
+    historyTracks.forEach((track,position)=>{
+        const weight=Math.max(1,6-position);
+        if(track.genre){
+            track.genre.split("/").map(genre=>genre.trim()).filter(Boolean).forEach(genre=>{
+                genreScores[genre]=(genreScores[genre]||0)+weight;
+            });
+        }
+        if(track.artist){
+            artistScores[track.artist]=(artistScores[track.artist]||0)+weight;
+        }
+    });
+
+    const recentArtists=new Set(historyTracks.slice(0,5).map(track=>track.artist).filter(Boolean));
+
+    const scored=tracks.map((track,index)=>{
+        let score=Math.random()*4;
+        if(listeningHistory.includes(index)) score-=10;
+
+        if(track.genre){
+            track.genre.split("/").map(genre=>genre.trim()).filter(Boolean).forEach(genre=>{
+                score+=(genreScores[genre]||0)*3;
+            });
+        }
+
+        if(track.artist) score+=(artistScores[track.artist]||0)*1.5;
+        if(track.artist&&!recentArtists.has(track.artist)) score+=7;
+        return {track,index,score};
+    });
+
+    scored.sort((a,b)=>b.score-a.score);
+    const candidates=scored.slice(0,Math.min(5,scored.length));
+    let selected=candidates[Math.floor(Math.random()*candidates.length)];
+
+    if(candidates.length>1&&selected.index===lastRecommendedIndex){
+        selected=candidates.find(candidate=>candidate.index!==lastRecommendedIndex)||selected;
+    }
+
+    lastRecommendedIndex=selected.index;
+    return selected.track;
+}
+
+function updateRecommended(){
+    const track=getRecommendedTrack();
+    if(!track) return;
+    setImage(featuredCover,track);
+    featuredCover.alt=track.title;
+    featuredTitle.textContent=track.title;
+    featuredArtist.textContent=track.artist||"Unknown Artist";
+    featured.dataset.index=tracks.indexOf(track);
+}
+
+/* LOAD TRACK */
+function loadTrack(index,autoplay=true){
+    if(index<0||index>=tracks.length) return;
+
+    const requestId=++loadRequestId;
+    isSwitchingTrack=true;
+    currentIndex=index;
+    const track=tracks[currentIndex];
+
+    audio.pause();
+    audio.src=assetURL(track.file);
+    audio.load();
+
+    progressFill.style.width="0%";
+    fullRange.value=0;
+    currentTime.textContent="0:00";
+    duration.textContent="0:00";
+
+    updatePlayer(track);
+    renderTracks();
+    saveListeningHistory(currentIndex);
+    updateRecommended();
+
+    if(autoplay){
+        playAudio(requestId);
+    }else{
+        isSwitchingTrack=false;
+    }
+}
+
+/* PLAY AUDIO */
+function playAudio(requestId=loadRequestId){
+    if(currentIndex===-1){
+        loadTrack(0,true);
+        return;
+    }
+    if(requestId!==loadRequestId) return;
+
+    const promise=audio.play();
+    if(promise){
+        promise.then(()=>{
+            if(requestId!==loadRequestId){
+                audio.pause();
+                return;
+            }
+            isSwitchingTrack=false;
+        }).catch(error=>{
+            if(requestId!==loadRequestId) return;
+            isSwitchingTrack=false;
+            if(error&&error.name==="AbortError") return;
+            console.warn("FlipStream could not play this audio file:",error);
+            showAudioError();
+        });
+    }else{
+        isSwitchingTrack=false;
+    }
+}
+
+function showAudioError(){
+    const track=tracks[currentIndex];
+    if(!track) return;
+    miniArtist.textContent="Audio file could not be played";
+    fullArtist.textContent="Audio file could not be played";
+}
+
+/* UPDATE PLAYER */
+function updatePlayer(track){
+    setImage(miniCover,track);
+    miniCover.alt=track.title;
+    miniTitle.textContent=track.title;
+    miniArtist.textContent=track.artist||"Unknown Artist";
+
+    setImage(fullCover,track);
+    fullCover.alt=track.title;
+    fullTitle.textContent=track.title;
+    fullArtist.textContent=track.artist||"Unknown Artist";
+    document.title=`${track.title} • FlipStream`;
+}
+
+/* TOGGLE PLAY */
+function togglePlay(){
+    if(currentIndex===-1){
+        loadTrack(0,true);
+        return;
+    }
+    if(audio.paused){
+        playAudio();
+    }else{
+        audio.pause();
+    }
+}
+
+/* NEXT TRACK */
+function nextTrack(){
+    if(!tracks.length) return;
+    let position=displayOrder.indexOf(currentIndex);
+    if(position===-1) position=0;
+    const nextPosition=(position+1)%displayOrder.length;
+    loadTrack(displayOrder[nextPosition],true);
+}
+
+/* PREVIOUS TRACK */
+function previousTrack(){
+    if(!tracks.length) return;
+    if(audio.currentTime>5){
+        audio.currentTime=0;
+        return;
+    }
+    let position=displayOrder.indexOf(currentIndex);
+    if(position===-1) position=0;
+    const previousPosition=(position-1+displayOrder.length)%displayOrder.length;
+    loadTrack(displayOrder[previousPosition],true);
+}
+
+/* TIME FORMAT */
+function formatTime(seconds){
+    if(!Number.isFinite(seconds)) return "0:00";
+    const minutes=Math.floor(seconds/60);
+    const secs=Math.floor(seconds%60).toString().padStart(2,"0");
+    return `${minutes}:${secs}`;
+}
+
+/* AUDIO EVENTS */
+audio.addEventListener("play",()=>{
+    playBtn.textContent="Ⅱ";
+    fullPlay.textContent="Ⅱ";
+    renderTracks();
+});
+
+audio.addEventListener("pause",()=>{
+    playBtn.textContent="▶";
+    fullPlay.textContent="▶";
+    renderTracks();
+});
+
+audio.addEventListener("timeupdate",()=>{
+    if(!audio.duration) return;
+    const percentage=(audio.currentTime/audio.duration)*100;
+    progressFill.style.width=`${percentage}%`;
+    fullRange.value=percentage;
+    currentTime.textContent=formatTime(audio.currentTime);
+});
+
+audio.addEventListener("loadedmetadata",()=>{
+    duration.textContent=formatTime(audio.duration);
+});
+
+audio.addEventListener("ended",()=>nextTrack());
+
+audio.addEventListener("error",()=>{
+    if(isSwitchingTrack) return;
+    console.warn("FlipStream audio error:",tracks[currentIndex]);
+    showAudioError();
+});
+
+/* BUTTON EVENTS */
+playBtn.addEventListener("click",togglePlay);
+prevBtn.addEventListener("click",previousTrack);
+nextBtn.addEventListener("click",nextTrack);
+fullPlay.addEventListener("click",togglePlay);
+fullPrev.addEventListener("click",previousTrack);
+fullNext.addEventListener("click",nextTrack);
+
+/* TRACK CLICK */
+trackList.addEventListener("click",event=>{
+    if(event.target.closest(".communityBtn")) return;
+
+    const track=event.target.closest(".track");
+    if(!track) return;
+
+    const index=Number(track.dataset.index);
+    if(index===currentIndex){
+        togglePlay();
+    }else{
+        loadTrack(index,true);
+    }
+});
+
+/* GENRE CLICK */
+genreBar.addEventListener("click",event=>{
+    const button=event.target.closest(".genreBtn");
+    if(!button) return;
+
+    document.querySelectorAll(".genreBtn").forEach(btn=>btn.classList.remove("active"));
+    button.classList.add("active");
+    currentGenre=button.dataset.genre;
+    renderTracks();
+});
+
+/* SEARCH */
+searchInput.addEventListener("input",()=>renderTracks());
+
+/* RECOMMENDED CLICK */
+featured.addEventListener("click",event=>{
+    const index=Number(featured.dataset.index);
+    if(Number.isNaN(index)) return;
+
+    if(index===currentIndex){
+        togglePlay();
+    }else{
+        loadTrack(index,true);
+    }
+});
+
+/* FULL PLAYER OPEN */
+miniInfo.addEventListener("click",()=>{
+    if(currentIndex===-1) return;
+    fullPlayer.classList.add("open");
+});
+
+/* FULL PLAYER CLOSE */
+closePlayer.addEventListener("click",()=>fullPlayer.classList.remove("open"));
+
+/* FULL SEEK */
+fullRange.addEventListener("input",()=>{
+    if(!audio.duration) return;
+    audio.currentTime=(fullRange.value/100)*audio.duration;
+});
+
+/* MINI SEEK */
+miniProgressArea.addEventListener("click",event=>{
+    if(!audio.duration) return;
+    const rect=miniProgressArea.getBoundingClientRect();
+    const percentage=(event.clientX-rect.left)/rect.width;
+    audio.currentTime=percentage*audio.duration;
+});
+
+/* KEYBOARD */
+document.addEventListener("keydown",event=>{
+    if(event.code==="Space"){
+        const target=event.target.tagName;
+        if(target!=="INPUT"&&target!=="TEXTAREA"){
+            event.preventDefault();
+            togglePlay();
+        }
+    }
+});
+
+/* LIBRARY SCROLL */
+function scrollToLibrary(){
+    document.getElementById("library").scrollIntoView({behavior:"smooth"});
+}
+
+/* INITIALIZE */
+buildGenres();
+renderTracks();
+updateRecommended();
+audio.removeAttribute("src");
+</script>
+
+<!-- FIREBASE COMMUNITY MODULE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+    getAuth,
+    signInAnonymously
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    doc,
+    getDoc,
+    setDoc,
+    deleteDoc,
+    addDoc,
+    onSnapshot,
+    query,
+    orderBy,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBpZvyN2TM6MeX0bAmVxV54xKVchgWxABE",
+    authDomain: "flipstream-community-project.firebaseapp.com",
+    projectId: "flipstream-community-project",
+    storageBucket: "flipstream-community-project.firebasestorage.app",
+    messagingSenderId: "967648338072",
+    appId: "1:967648338072:web:7610f745c559daa5d530ed",
+    measurementId: "G-PTBNJ1D418"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const panel = document.getElementById("communityPanel");
+const closeButton = document.getElementById("communityClose");
+const songTitle = document.getElementById("communitySongTitle");
+const songArtist = document.getElementById("communitySongArtist");
+const likeButton = document.getElementById("communityLike");
+const commentForm = document.getElementById("communityForm");
+const displayNameInput = document.getElementById("communityDisplayName");
+const commentInput = document.getElementById("communityCommentInput");
+const postButton = document.getElementById("communityPost");
+const statusBox = document.getElementById("communityStatus");
+const commentsBox = document.getElementById("communityComments");
+
+let currentSong = null;
+let currentUser = null;
+let stopLikesListener = null;
+let stopCommentsListener = null;
+let isLiked = false;
+let likeCount = 0;
+let sendingComment = false;
+
+try {
+    displayNameInput.value = localStorage.getItem("flipstreamCommunityName") || "";
+} catch(error) {
+    displayNameInput.value = "";
+}
+
+function setStatus(message) {
+    statusBox.textContent = message;
+}
+
+function updateLikeButton() {
+    likeButton.innerHTML =
+        (isLiked ? "♥ Unlike · " : "♡ Like · ") +
+        "<span>" + likeCount + "</span>";
+}
+
+function stopCommunityListeners() {
+    if (stopLikesListener) {
+        stopLikesListener();
+        stopLikesListener = null;
+    }
+
+    if (stopCommentsListener) {
+        stopCommentsListener();
+        stopCommentsListener = null;
+    }
+}
+
+async function ensureAnonymousUser() {
+    if (auth.currentUser) {
+        currentUser = auth.currentUser;
+        return currentUser;
+    }
+
+    const result = await signInAnonymously(auth);
+    currentUser = result.user;
+    return currentUser;
+}
+
+function formatCommentDate(timestamp) {
+    if (!timestamp || typeof timestamp.toDate !== "function") {
+        return "Just now";
+    }
+
+    return timestamp.toDate().toLocaleString();
+}
+
+function renderComments(snapshot) {
+    commentsBox.innerHTML = "";
+
+    if (snapshot.empty) {
+        const empty = document.createElement("div");
+        empty.className = "communityNoComments";
+        empty.textContent = "No comments yet. Start the conversation.";
+        commentsBox.appendChild(empty);
+        return;
+    }
+
+    snapshot.forEach(documentSnapshot => {
+        const comment = documentSnapshot.data();
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "communityComment";
+
+        const name = document.createElement("div");
+        name.className = "communityCommentName";
+        name.textContent = comment.displayName || "Anonymous";
+
+        const text = document.createElement("div");
+        text.className = "communityCommentText";
+        text.textContent = comment.text || "";
+
+        const meta = document.createElement("div");
+        meta.className = "communityCommentMeta";
+
+        const date = document.createElement("span");
+        date.className = "communityCommentDate";
+        date.textContent = formatCommentDate(comment.createdAt);
+
+        const report = document.createElement("button");
+        report.className = "communityReport";
+        report.type = "button";
+        report.textContent = "Report";
+
+        report.addEventListener("click", async () => {
+            if (!currentUser || !currentSong) return;
+
+            const confirmed = window.confirm("Report this comment to FlipStream?");
+            if (!confirmed) return;
+
+            try {
+                await addDoc(collection(db, "communityReports"), {
+                    songId: currentSong.id,
+                    commentId: documentSnapshot.id,
+                    reporterUid: currentUser.uid,
+                    createdAt: serverTimestamp(),
+                    reason: "User report"
+                });
+
+                window.alert("Thank you. Your report has been submitted.");
+            } catch(error) {
+                console.error("Report error:", error);
+                window.alert("The report could not be submitted. Please try again.");
+            }
+        });
+
+        meta.appendChild(date);
+        meta.appendChild(report);
+
+        wrapper.appendChild(name);
+        wrapper.appendChild(text);
+        wrapper.appendChild(meta);
+
+        commentsBox.appendChild(wrapper);
+    });
+}
+
+async function openCommunity(song) {
+    currentSong = song;
+
+    panel.classList.add("open");
+    panel.setAttribute("aria-hidden", "false");
+
+    songTitle.textContent = song.title;
+    songArtist.textContent = song.artist;
+    commentsBox.innerHTML = '<div class="communityNoComments">Loading comments...</div>';
+    setStatus("Connecting to the community...");
+    likeButton.disabled = true;
+    postButton.disabled = true;
+
+    stopCommunityListeners();
+
+    try {
+        await ensureAnonymousUser();
+
+        if (!currentSong || currentSong.id !== song.id) return;
+
+        const likesRef = collection(db, "songs", song.id, "likes");
+        const commentsRef = collection(db, "songs", song.id, "comments");
+
+        const ownLikeRef = doc(db, "songs", song.id, "likes", currentUser.uid);
+
+        const ownLikeSnapshot = await getDoc(ownLikeRef);
+        isLiked = ownLikeSnapshot.exists();
+
+        likeButton.disabled = false;
+        postButton.disabled = false;
+        setStatus("");
+
+        stopLikesListener = onSnapshot(likesRef, snapshot => {
+            likeCount = snapshot.size;
+            updateLikeButton();
+        }, error => {
+            console.error("Likes listener error:", error);
+            setStatus("Likes are temporarily unavailable.");
+        });
+
+        stopCommentsListener = onSnapshot(
+            query(commentsRef, orderBy("createdAt", "desc")),
+            snapshot => renderComments(snapshot),
+            error => {
+                console.error("Comments listener error:", error);
+                commentsBox.innerHTML = "";
+                const message = document.createElement("div");
+                message.className = "communityNoComments";
+                message.textContent = "Comments could not be loaded. Please check the community database rules.";
+                commentsBox.appendChild(message);
+            }
+        );
+
+    } catch(error) {
+        console.error("Community connection error:", error);
+        setStatus("Could not connect. Please try again.");
+        likeButton.disabled = true;
+        postButton.disabled = true;
+    }
+}
+
+/* OPEN COMMUNITY FROM A TRACK */
+document.getElementById("trackList").addEventListener("click", event => {
+    const button = event.target.closest(".communityBtn");
+    if (!button) return;
+
+    openCommunity({
+        id: button.dataset.songId,
+        title: button.dataset.songTitle,
+        artist: button.dataset.songArtist
+    });
+});
+
+/* LIKE / UNLIKE */
+likeButton.addEventListener("click", async () => {
+    if (!currentUser || !currentSong) return;
+
+    likeButton.disabled = true;
+
+    try {
+        const likeRef = doc(
+            db,
+            "songs",
+            currentSong.id,
+            "likes",
+            currentUser.uid
+        );
+
+        const existing = await getDoc(likeRef);
+
+        if (existing.exists()) {
+            await deleteDoc(likeRef);
+            isLiked = false;
+        } else {
+            await setDoc(likeRef, {
+                uid: currentUser.uid,
+                createdAt: serverTimestamp()
+            });
+            isLiked = true;
+        }
+
+    } catch(error) {
+        console.error("Like update error:", error);
+        setStatus("Could not update your like. Please try again.");
+    } finally {
+        likeButton.disabled = false;
+    }
+});
+
+/* POST COMMENT */
+commentForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (sendingComment || !currentUser || !currentSong) return;
+
+    const text = commentInput.value.trim();
+    const displayName = displayNameInput.value.trim().slice(0, 40);
+
+    if (!text) {
+        setStatus("Please write a comment first.");
+        return;
+    }
+
+    if (text.length > 1000) {
+        setStatus("Your comment is too long.");
+        return;
+    }
+
+    sendingComment = true;
+    postButton.disabled = true;
+    setStatus("Posting your comment...");
+
+    try {
+        await addDoc(
+            collection(db, "songs", currentSong.id, "comments"),
+            {
+                uid: currentUser.uid,
+                displayName: displayName || "Anonymous",
+                text: text,
+                createdAt: serverTimestamp()
+            }
+        );
+
+        try {
+            localStorage.setItem("flipstreamCommunityName", displayName);
+        } catch(error) {}
+
+        commentInput.value = "";
+        setStatus("Your comment has been posted.");
+
+    } catch(error) {
+        console.error("Comment submission error:", error);
+        setStatus("Comment could not be posted. Please check Firestore rules.");
+    } finally {
+        sendingComment = false;
+        postButton.disabled = false;
+    }
+});
+
+/* CLOSE COMMUNITY */
+function closeCommunity() {
+    panel.classList.remove("open");
+    panel.setAttribute("aria-hidden", "true");
+    stopCommunityListeners();
+    currentSong = null;
+    isLiked = false;
+    likeCount = 0;
+}
+
+closeButton.addEventListener("click", closeCommunity);
+
+panel.addEventListener("click", event => {
+    if (event.target === panel) {
+        closeCommunity();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && panel.classList.contains("open")) {
+        closeCommunity();
+    }
+});
+
+auth.onAuthStateChanged(user => {
+    if (user) currentUser = user;
+});
+</script>
+
+<script src="menu-loader.js"></script>
+
+</body>
+</html>
